@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Coordinate Geometry Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .calculations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .calc-card {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .calc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .calc-card h3 {
+            color: #2d3748;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-field label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .input-field input {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #667eea;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            font-size: 16px;
+            color: #2d3748;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+
+        .formula {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #4a5568;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #f56565;
+        }
+
+        @media (max-width: 768px) {
+            .calculations {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2D Coordinate Geometry Calculator</h1>
+            <p>Calculate distance, midpoint, line equation, and triangle area</p>
+        </header>
+        
+        <div class="calculations">
+            <!-- Distance Calculator -->
+            <div class="calc-card">
+                <h3>
+                    <div class="icon">D</div>
+                    Distance Between Two Points
+                </h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Point 1 (x₁)</label>
+                        <input type="number" id="dist1x" placeholder="x₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 1 (y₁)</label>
+                        <input type="number" id="dist1y" placeholder="y₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (x₂)</label>
+                        <input type="number" id="dist2x" placeholder="x₂" value="3" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (y₂)</label>
+                        <input type="number" id="dist2y" placeholder="y₂" value="4" step="any">
+                    </div>
+                </div>
+                <button class="btn" onclick="calculateDistance()">Calculate Distance</button>
+                <div class="result" id="distanceResult">Distance: 5.00 units</div>
+                <div class="formula">d = √[(x₂ - x₁)² + (y₂ - y₁)²]</div>
+            </div>
+            
+            <!-- Midpoint Calculator -->
+            <div class="calc-card">
+                <h3>
+                    <div class="icon">M</div>
+                    Midpoint of Two Points
+                </h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Point 1 (x₁)</label>
+                        <input type="number" id="mid1x" placeholder="x₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 1 (y₁)</label>
+                        <input type="number" id="mid1y" placeholder="y₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (x₂)</label>
+                        <input type="number" id="mid2x" placeholder="x₂" value="4" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (y₂)</label>
+                        <input type="number" id="mid2y" placeholder="y₂" value="6" step="any">
+                    </div>
+                </div>
+                <button class="btn" onclick="calculateMidpoint()">Find Midpoint</button>
+                <div class="result" id="midpointResult">Midpoint: (2.00, 3.00)</div>
+                <div class="formula">M = ((x₁ + x₂)/2, (y₁ + y₂)/2)</div>
+            </div>
+            
+            <!-- Line Equation Calculator -->
+            <div class="calc-card">
+                <h3>
+                    <div class="icon">L</div>
+                    Line Equation (y = mx + b)
+                </h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Point 1 (x₁)</label>
+                        <input type="number" id="line1x" placeholder="x₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 1 (y₁)</label>
+                        <input type="number" id="line1y" placeholder="y₁" value="1" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (x₂)</label>
+                        <input type="number" id="line2x" placeholder="x₂" value="2" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point 2 (y₂)</label>
+                        <input type="number" id="line2y" placeholder="y₂" value="3" step="any">
+                    </div>
+                </div>
+                <button class="btn" onclick="calculateLineEquation()">Find Equation</button>
+                <div class="result" id="lineEquationResult">y = 1.00x + 1.00</div>
+                <div class="formula">m = (y₂ - y₁)/(x₂ - x₁), b = y₁ - mx₁</div>
+            </div>
+            
+            <!-- Triangle Area Calculator -->
+            <div class="calc-card">
+                <h3>
+                    <div class="icon">A</div>
+                    Triangle Area
+                </h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label>Point A (x₁)</label>
+                        <input type="number" id="triAx" placeholder="x₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point A (y₁)</label>
+                        <input type="number" id="triAy" placeholder="y₁" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point B (x₂)</label>
+                        <input type="number" id="triBx" placeholder="x₂" value="4" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point B (y₂)</label>
+                        <input type="number" id="triBy" placeholder="y₂" value="0" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point C (x₃)</label>
+                        <input type="number" id="triCx" placeholder="x₃" value="2" step="any">
+                    </div>
+                    <div class="input-field">
+                        <label>Point C (y₃)</label>
+                        <input type="number" id="triCy" placeholder="y₃" value="3" step="any">
+                    </div>
+                </div>
+                <button class="btn" onclick="calculateTriangleArea()">Calculate Area</button>
+                <div class="result" id="triangleAreaResult">Area: 6.00 square units</div>
+                <div class="formula">A = ½ |x₁(y₂ - y₃) + x₂(y₃ - y₁) + x₃(y₁ - y₂)|</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Calculate distance between two points
+        function calculateDistance() {
+            const x1 = parseFloat(document.getElementById('dist1x').value);
+            const y1 = parseFloat(document.getElementById('dist1y').value);
+            const x2 = parseFloat(document.getElementById('dist2x').value);
+            const y2 = parseFloat(document.getElementById('dist2y').value);
+            
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) {
+                showNotification('Please enter valid coordinates', 'error');
+                return;
+            }
+            
+            const distance = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            
+            document.getElementById('distanceResult').textContent = 
+                `Distance: ${distance.toFixed(2)} units`;
+            
+            showNotification('Distance calculated successfully!');
+        }
+        
+        // Calculate midpoint
+        function calculateMidpoint() {
+            const x1 = parseFloat(document.getElementById('mid1x').value);
+            const y1 = parseFloat(document.getElementById('mid1y').value);
+            const x2 = parseFloat(document.getElementById('mid2x').value);
+            const y2 = parseFloat(document.getElementById('mid2y').value);
+            
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) {
+                showNotification('Please enter valid coordinates', 'error');
+                return;
+            }
+            
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+            
+            document.getElementById('midpointResult').textContent = 
+                `Midpoint: (${midX.toFixed(2)}, ${midY.toFixed(2)})`;
+            
+            showNotification('Midpoint calculated successfully!');
+        }
+        
+        // Calculate line equation
+        function calculateLineEquation() {
+            const x1 = parseFloat(document.getElementById('line1x').value);
+            const y1 = parseFloat(document.getElementById('line1y').value);
+            const x2 = parseFloat(document.getElementById('line2x').value);
+            const y2 = parseFloat(document.getElementById('line2y').value);
+            
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) {
+                showNotification('Please enter valid coordinates', 'error');
+                return;
+            }
+            
+            if (x1 === x2) {
+                document.getElementById('lineEquationResult').textContent = 
+                    `Vertical line: x = ${x1.toFixed(2)}`;
+                showNotification('Vertical line calculated!');
+                return;
+            }
+            
+            const slope = (y2 - y1) / (x2 - x1);
+            const intercept = y1 - slope * x1;
+            
+            let equation = '';
+            if (Math.abs(slope) < 0.0001) {
+                equation = `y = ${intercept.toFixed(2)}`;
+            } else {
+                equation = `y = ${slope.toFixed(2)}x`;
+                if (intercept !== 0) {
+                    equation += intercept > 0 ? ` + ${intercept.toFixed(2)}` : ` - ${Math.abs(intercept).toFixed(2)}`;
+                }
+            }
+            
+            document.getElementById('lineEquationResult').textContent = equation;
+            showNotification('Line equation calculated successfully!');
+        }
+        
+        // Calculate triangle area
+        function calculateTriangleArea() {
+            const x1 = parseFloat(document.getElementById('triAx').value);
+            const y1 = parseFloat(document.getElementById('triAy').value);
+            const x2 = parseFloat(document.getElementById('triBx').value);
+            const y2 = parseFloat(document.getElementById('triBy').value);
+            const x3 = parseFloat(document.getElementById('triCx').value);
+            const y3 = parseFloat(document.getElementById('triCy').value);
+            
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2) || isNaN(x3) || isNaN(y3)) {
+                showNotification('Please enter valid coordinates', 'error');
+                return;
+            }
+            
+            const area = Math.abs((x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)) / 2);
+            
+            document.getElementById('triangleAreaResult').textContent = 
+                `Area: ${area.toFixed(2)} square units`;
+            
+            showNotification('Triangle area calculated successfully!');
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Calculate initial values on load
+        window.addEventListener('load', () => {
+            calculateDistance();
+            calculateMidpoint();
+            calculateLineEquation();
+            calculateTriangleArea();
+        });
+        
+        // Add enter key support for inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const card = e.target.closest('.calc-card');
+                    const button = card.querySelector('.btn');
+                    button.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
